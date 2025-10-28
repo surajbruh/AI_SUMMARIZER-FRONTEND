@@ -1,0 +1,18 @@
+import { Routes, Route } from "react-router-dom"
+import Navbar from "./components/Navbar"
+import LandingPage from "./pages/LandingPage"
+import SignupPage from "./pages/SignupPage"
+import LoginPage from "./pages/LoginPage"
+
+export default function App() {
+  return (
+    <>
+      <Navbar />
+      <Routes>
+        <Route index element={<LandingPage />} />
+        <Route path="/signup" element={<SignupPage />} />
+        <Route path="/login" element={<LoginPage />} />
+      </Routes>
+    </>
+  )
+}
