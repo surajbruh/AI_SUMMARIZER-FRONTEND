@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { UserRound, Key, Eye, EyeClosed } from "lucide-react";
+import { UserRound, Key, Eye, EyeClosed, Loader2 } from "lucide-react";
+import { useDispatch, useSelector } from "react-redux";
+import { loginThunk } from "../app/features/auth/authSlice";
+import { errorToast, successToast } from "../utils/toastNotification";
 
 const LoginPage = () => {
     const [username, setUsername] = useState("");
@@ -8,9 +11,31 @@ const LoginPage = () => {
 
     const [showPassword, setShowPassword] = useState(false)
 
-    const handleLogin = (e) => {
+    const { loading } = useSelector(state => state.auth)
+    const dispatch = useDispatch()
+
+    const handleLogin = async (e) => {
         e.preventDefault()
-        console.log({ username, password })
+        const payload = {
+            username,
+            password
+        }
+        console.log(payload)
+
+        const resultAction = await dispatch(loginThunk(payload))
+        console.log(resultAction)
+        if (loginThunk.rejected.match(resultAction)) {
+            const { errors } = resultAction.payload
+            if (errors) {
+                for (const key in errors) {
+                    const message = errors[key]
+                    errorToast(message)
+                }
+                return
+            }
+            return errorToast(resultAction.payload?.message)
+        }
+        successToast("User logged in successfully")
     }
 
     return (
@@ -58,10 +83,16 @@ const LoginPage = () => {
 
                         {/* Button */}
                         <button
+                            disabled={loading.isLogging}
                             type="submit"
                             className="w-full bg-green-500 text-white py-2 rounded-lg hover:bg-green-600 transition text-sm sm:text-base font-bold uppercase"
                         >
-                            login
+                            {
+                                loading.isLogging ?
+                                    <Loader2 className="mx-auto animate-spin font-bold" />
+                                    :
+                                    <span>Login</span>
+                            }
                         </button>
                     </form>
 

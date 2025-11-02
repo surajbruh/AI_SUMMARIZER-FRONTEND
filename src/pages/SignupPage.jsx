@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { UserRound, Mail, Key, Eye, EyeClosed } from "lucide-react";
-
+import { UserRound, Mail, Key, Eye, EyeClosed, Loader2 } from "lucide-react";
+import { useDispatch, useSelector } from "react-redux";
+import { signupThunk } from "../app/features/auth/authSlice";
+import { errorToast, successToast } from "../utils/toastNotification";
 
 const SignupPage = () => {
     const [username, setUsername] = useState("");
@@ -10,9 +12,29 @@ const SignupPage = () => {
 
     const [showPassword, setShowPassword] = useState(false)
 
-    const handleSignup = (e) => {
+    const { loading } = useSelector(state => state.auth)
+    const dispatch = useDispatch()
+
+    const handleSignup = async (e) => {
         e.preventDefault()
-        console.log({ username, email, password })
+
+        const payload = { username, email, password }
+
+        const resultAction = await dispatch(signupThunk(payload))
+
+        if (signupThunk.rejected.match(resultAction)) {
+            const { errors } = resultAction.payload
+
+            if (errors) {
+                for (const key in errors) {
+                    const message = errors[key]
+                    errorToast(message)
+                }
+                return
+            }
+            return errorToast(resultAction.payload?.message)
+        }
+        successToast("User signed in successfully")
     }
 
     return (
@@ -72,10 +94,16 @@ const SignupPage = () => {
 
                     {/* Button */}
                     <button
+                        disabled={loading?.isSigning}
                         type="submit"
                         className="w-full bg-green-500 text-white py-2 rounded-lg hover:bg-green-600 transition text-sm sm:text-base font-bold uppercase"
                     >
-                        Sign Up
+                        {
+                            loading.isSigning ?
+                                <Loader2 className="mx-auto animate-spin font-bold" />
+                                :
+                                <span>Sign Up</span>
+                        }
                     </button>
                 </form>
 
