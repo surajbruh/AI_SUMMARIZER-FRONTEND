@@ -52,8 +52,7 @@ const SummaryList = () => {
                     summaries.map((summary) => (
                         <Summary
                             key={summary._id}
-                            text={summary.originalText}
-                            summary={summary.summarizedText}
+                            summary={summary}
                         />
                     ))
                 ) : (

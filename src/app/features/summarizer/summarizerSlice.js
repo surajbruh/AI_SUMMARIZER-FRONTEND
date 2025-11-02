@@ -1,5 +1,6 @@
-import { createSlice, createAsyncThunk } from "@reduxjs/toolkit"
-import { createSummary, getSummaries } from "./summarizerAPI";
+import { createSlice, createAsyncThunk, current } from "@reduxjs/toolkit"
+import { createSummary, deleteSummary, getSummaries } from "./summarizerAPI";
+import { sortSummaries } from "../../../utils/utils";
 
 export const createSummaryThunk = createAsyncThunk("/summarizer/create", async (payload, { rejectWithValue }) => {
     try {
@@ -22,6 +23,17 @@ export const getSummariesThunk = createAsyncThunk("/summarizer/summaries", async
     }
 })
 
+export const deleteSummaryThunk = createAsyncThunk("/summarizer/delete", async (summaryId, { rejectWithValue }) => {
+    try {
+        const response = await deleteSummary(summaryId)
+        return response
+    } catch (error) {
+        console.log(error)
+        console.error("DELETE SUMMARY THUNK ERROR:", error.message);
+        return rejectWithValue(error.response.data);
+    }
+})
+
 const summarizerSlice = createSlice({
     name: "summarizer",
     initialState: {
@@ -31,6 +43,7 @@ const summarizerSlice = createSlice({
         loading: {
             isSummarizing: false,
             fetchingSummaries: false,
+            deleting: false,
         }
     },
     reducers: {
@@ -59,8 +72,22 @@ const summarizerSlice = createSlice({
             .addCase(getSummariesThunk.fulfilled, (state, action) => {
                 state.loading.fetchingSummaries = false;
                 const { summaries } = action.payload
-                state.summaries = summaries
+                state.summaries = sortSummaries(summaries)
             })
+            .addCase(deleteSummaryThunk.pending, (state) => {
+                state.loading.deleting = true;
+            })
+            .addCase(deleteSummaryThunk.rejected, (state) => {
+                state.loading.deleting = false;
+            })
+            .addCase(deleteSummaryThunk.fulfilled, (state, action) => {
+                state.loading.deleting = false;
+                const { deletedSummary } = action.payload;
+                const filtered = state.summaries.filter(summary => summary._id !== deletedSummary._id);
+
+                state.summaries = sortSummaries(filtered)
+            });
+
     }
 })
 

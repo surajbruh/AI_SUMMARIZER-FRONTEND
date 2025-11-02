@@ -22,19 +22,15 @@ const SignupPage = () => {
 
         const resultAction = await dispatch(signupThunk(payload))
 
-        if (signupThunk.rejected.match(resultAction)) {
-            const { errors } = resultAction.payload
-
-            if (errors) {
-                for (const key in errors) {
-                    const message = errors[key]
-                    errorToast(message)
-                }
-                return
-            }
-            return errorToast(resultAction.payload?.message)
+        if (signupThunk.fulfilled.match(resultAction)) {
+            successToast("Signed In successfully")
+            return
         }
-        successToast("User signed in successfully")
+
+        if (signupThunk.rejected.match(resultAction)) {
+            const message = resultAction.payload?.message || resultAction.payload?.errors?.[0] || "Unable to Sign In"
+            errorToast(message)
+        }
     }
 
     return (

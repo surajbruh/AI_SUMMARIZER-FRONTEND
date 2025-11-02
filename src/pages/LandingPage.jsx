@@ -19,16 +19,16 @@ const LandingPage = () => {
         const payload = { text, length: "short" };
         const resultAction = await dispatch(createSummaryThunk(payload));
 
-        if (createSummaryThunk.rejected.match(resultAction)) {
-            const { errors } = resultAction.payload || {};
-            if (errors) {
-                Object.values(errors).forEach((msg) => errorToast(msg));
-                return;
-            }
-            return errorToast(resultAction.payload?.message || "Something went wrong");
+        if (createSummaryThunk.fulfilled.match(resultAction)) {
+            successToast("Summaries fetched successfully")
+            return
         }
 
-        successToast("Summary generated successfully");
+        if (createSummaryThunk.rejected.match(resultAction)) {
+            Summaries
+            const message = resultAction.payload?.message || resultAction.payload?.errors?.[0] || "Unable to delete summaries"
+            errorToast(message)
+        }
     };
 
     useEffect(() => {

@@ -20,22 +20,18 @@ const LoginPage = () => {
             username,
             password
         }
-        console.log(payload)
 
         const resultAction = await dispatch(loginThunk(payload))
-        console.log(resultAction)
-        if (loginThunk.rejected.match(resultAction)) {
-            const { errors } = resultAction.payload
-            if (errors) {
-                for (const key in errors) {
-                    const message = errors[key]
-                    errorToast(message)
-                }
-                return
-            }
-            return errorToast(resultAction.payload?.message)
+
+        if (loginThunk.fulfilled.match(resultAction)) {
+            successToast("Logged In successfully")
+            return
         }
-        successToast("User logged in successfully")
+
+        if (loginThunk.rejected.match(resultAction)) {
+            const message = resultAction.payload?.message || resultAction.payload?.errors?.[0] || "Unable to Login"
+            errorToast(message)
+        }
     }
 
     return (
