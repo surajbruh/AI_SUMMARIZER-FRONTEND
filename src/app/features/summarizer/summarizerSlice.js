@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit"
-import { createSummary } from "./summarizerAPI";
+import { createSummary, getSummaries } from "./summarizerAPI";
 
 export const createSummaryThunk = createAsyncThunk("/summarizer/create", async (payload, { rejectWithValue }) => {
     try {
@@ -11,6 +11,16 @@ export const createSummaryThunk = createAsyncThunk("/summarizer/create", async (
     }
 })
 
+export const getSummariesThunk = createAsyncThunk("/summarizer/summaries", async (_, { rejectWithValue }) => {
+    try {
+        const response = await getSummaries()
+        return response
+    } catch (error) {
+        console.error("GET SUMMARIES THUNK ERROR:", error.message);
+        return rejectWithValue(error.response.data);
+    }
+})
+
 const summarizerSlice = createSlice({
     name: "summarizer",
     initialState: {
@@ -18,6 +28,7 @@ const summarizerSlice = createSlice({
         summaries: [],
         loading: {
             isSummarizing: false,
+            fetchingSummaries: false,
         }
     },
     reducers: {
@@ -35,7 +46,17 @@ const summarizerSlice = createSlice({
                 const { summary } = action.payload
                 state.latestSummary = summary
                 state.summaries = [...state.summaries, summary]
-
+            })
+            .addCase(getSummariesThunk.pending, (state) => {
+                state.loading.fetchingSummaries = true;
+            })
+            .addCase(getSummariesThunk.rejected, (state) => {
+                state.loading.fetchingSummaries = false;
+            })
+            .addCase(getSummariesThunk.fulfilled, (state, action) => {
+                state.loading.fetchingSummaries = false;
+                const { summaries } = action.payload
+                state.summaries = summaries
             })
     }
 })

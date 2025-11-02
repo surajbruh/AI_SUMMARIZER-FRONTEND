@@ -16,7 +16,7 @@ const LandingPage = () => {
     const handleSummary = async () => {
         if (!text.trim()) return errorToast("Please enter some text first");
 
-        const payload = { text, length: "medium" };
+        const payload = { text, length: "short" };
         const resultAction = await dispatch(createSummaryThunk(payload));
 
         if (createSummaryThunk.rejected.match(resultAction)) {
