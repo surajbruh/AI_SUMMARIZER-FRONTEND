@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Clipboard, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { createSummaryThunk } from "../app/features/summarizer/summarizerSlice";
 import { successToast, errorToast } from "../utils/toastNotification";
 import TextSkeleton from "../components/skeletons/TextSkeleton";

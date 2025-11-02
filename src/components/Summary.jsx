@@ -1,12 +1,24 @@
 import { EllipsisVertical } from "lucide-react"
+import { useState } from "react"
+import SummaryMenu from "./SummaryMenu"
 
 const Summary = ({ text, summary }) => {
+
+    const [showMenu, setShowMenu] = useState(false)
+
     return (
         <div className="shadow-lg bg-(--bg-note) border border-(--bg-note) ">
-            <div className="bg-green-500 flex p-2">
-                <button className="ml-auto relative">
+            <div className="bg-green-500 relative flex p-2">
+                <button
+                    onClick={() => setShowMenu(!showMenu)}
+                    className="ml-auto relative">
                     <EllipsisVertical />
                 </button>
+                {
+                    showMenu &&
+                    <SummaryMenu setShow={setShowMenu} />
+                }
+
             </div>
             <div className="p-3 flex flex-col space-y-3 md:space-y-5">
                 <section className="text-[1rem] leading-[1.3rem] line-clamp-5">

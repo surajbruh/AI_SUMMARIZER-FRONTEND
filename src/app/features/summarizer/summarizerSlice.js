@@ -27,7 +27,7 @@ const summarizerSlice = createSlice({
     initialState: {
         latestSummary: null,
         summaries: [],
-        showSummaries: false,
+        showSummaries: true,
         loading: {
             isSummarizing: false,
             fetchingSummaries: false,
