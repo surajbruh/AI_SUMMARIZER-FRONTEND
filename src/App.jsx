@@ -3,7 +3,6 @@ import Navbar from "./components/Navbar"
 import LandingPage from "./pages/LandingPage"
 import SignupPage from "./pages/SignupPage"
 import LoginPage from "./pages/LoginPage"
-import Index from "./pages/Index"
 
 export default function App() {
   return (
