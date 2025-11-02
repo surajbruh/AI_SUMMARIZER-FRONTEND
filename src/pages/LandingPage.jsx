@@ -36,7 +36,7 @@ const LandingPage = () => {
     }, [latestSummary]);
 
     return (
-        <div className="w-full">
+        <div className="w-full my-auto">
             {/* Desktop View */}
             <div className="px-2 py-3 hidden md:block w-full">
                 <div className="flex flex-col">
@@ -110,12 +110,12 @@ const LandingPage = () => {
                         placeholder="Enter or paste your text here..."
                         onChange={(e) => setText(e.target.value)}
                         className="outline-none resize-none bg-(--background-1) text-[1rem] leading-[1.3rem] 
-                       block w-full h-[75vh] p-4 placeholder:italic rounded-lg shadow-inner"
+                       block w-full h-[70vh] p-4 placeholder:italic rounded-lg shadow-inner"
                     />
                 ) : (
                     <div
                         className="outline-none resize-none bg-(--background-1) text-[1rem] leading-[1.3rem] 
-                       block w-full h-[75vh] p-4 placeholder:italic rounded-lg shadow-inner overflow-y-auto"
+                       block w-full h-[70vh] p-4 placeholder:italic rounded-lg shadow-inner overflow-y-auto"
                     >
                         {!summary && !loading?.isSummarizing && (
                             <span className="italic text-gray-400">

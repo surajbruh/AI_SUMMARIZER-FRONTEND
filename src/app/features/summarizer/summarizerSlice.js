@@ -26,12 +26,14 @@ const summarizerSlice = createSlice({
     initialState: {
         latestSummary: null,
         summaries: [],
+        showSummaries: false,
         loading: {
             isSummarizing: false,
             fetchingSummaries: false,
         }
     },
     reducers: {
+        setShowSummaries: (state, action) => { state.showSummaries = action.payload }
     },
     extraReducers: (builder) => {
         builder
@@ -61,5 +63,5 @@ const summarizerSlice = createSlice({
     }
 })
 
-export const { } = summarizerSlice.actions
+export const { setShowSummaries } = summarizerSlice.actions
 export default summarizerSlice.reducer
