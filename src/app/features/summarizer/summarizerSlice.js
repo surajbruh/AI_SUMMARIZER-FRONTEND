@@ -16,6 +16,7 @@ export const getSummariesThunk = createAsyncThunk("/summarizer/summaries", async
         const response = await getSummaries()
         return response
     } catch (error) {
+        console.log(error)
         console.error("GET SUMMARIES THUNK ERROR:", error.message);
         return rejectWithValue(error.response.data);
     }

@@ -18,7 +18,6 @@ export const getSummaries = async () => {
         console.log(response)
         return response.data
     } catch (error) {
-        console.log(error)
         console.error("CREATE SUMMARY API ERROR", error.message)
         throw error
     }
