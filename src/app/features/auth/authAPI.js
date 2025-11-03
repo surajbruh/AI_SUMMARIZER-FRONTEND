@@ -30,3 +30,13 @@ export const logout = async () => {
         throw error
     }
 }
+
+export const verify = async () => {
+    try {
+        const response = await axiosInstance.get("/api/auth/verify")
+        return response.data
+    } catch (error) {
+        console.error("VERIFY API ERROR", error.message)
+        throw error
+    }
+}

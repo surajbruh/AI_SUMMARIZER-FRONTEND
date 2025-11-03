@@ -1,5 +1,5 @@
-import { createAsyncThunk, createSlice, isPlainObject } from "@reduxjs/toolkit"
-import { login, logout, signup } from "./authAPI"
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit"
+import { login, logout, signup, verify } from "./authAPI"
 
 export const loginThunk = createAsyncThunk("/auth/login", async (payload, { rejectWithValue }) => {
     try {
@@ -31,6 +31,16 @@ export const logoutThunk = createAsyncThunk("/auth/logout", async (_, { rejectWi
     }
 })
 
+export const verifyThunk = createAsyncThunk("/auth/verify", async (_, { rejectWithValue }) => {
+    try {
+        const response = await verify()
+        return response
+    } catch (error) {
+        console.error("VERIFY THUNK ERROR:", error.message);
+        return rejectWithValue(error.response.data);
+    }
+})
+
 const authSlice = createSlice({
     name: "auth",
     initialState: {
@@ -39,6 +49,7 @@ const authSlice = createSlice({
             isLogging: false,
             isSigning: false,
             isLoggingOut: false,
+            isAuthenticating: false,
         }
     },
     reducers: {
@@ -73,6 +84,18 @@ const authSlice = createSlice({
             .addCase(logoutThunk.fulfilled, (state) => {
                 state.loading.isLoggingOut = false;
                 state.authUser = null
+            })
+            .addCase(verifyThunk.pending, (state) => {
+                state.loading.isAuthenticating = true;
+            })
+            .addCase(verifyThunk.rejected, (state) => {
+                state.loading.isAuthenticating = false;
+            })
+            .addCase(verifyThunk.fulfilled, (state, action) => {
+                state.loading.isAuthenticating = false;
+                console.log(action.payload)
+                const { user } = action.payload
+                state.authUser = user
             })
     }
 })
