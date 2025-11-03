@@ -93,7 +93,6 @@ const authSlice = createSlice({
             })
             .addCase(verifyThunk.fulfilled, (state, action) => {
                 state.loading.isAuthenticating = false;
-                console.log(action.payload)
                 const { user } = action.payload
                 state.authUser = user
             })

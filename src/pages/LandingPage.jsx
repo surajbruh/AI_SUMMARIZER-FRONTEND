@@ -4,9 +4,10 @@ import { Loader2 } from "lucide-react";
 import { createSummaryThunk } from "../app/features/summarizer/summarizerSlice";
 import { successToast, errorToast } from "../utils/toastNotification";
 import TextSkeleton from "../components/skeletons/TextSkeleton";
+import SummaryList from "../components/SummaryList";
 
 const LandingPage = () => {
-    const { latestSummary, loading } = useSelector((state) => state.summarizer);
+    const { latestSummary, showSummaries, loading } = useSelector((state) => state.summarizer);
     const dispatch = useDispatch();
 
     const [selected, setSelected] = useState("original");
@@ -36,6 +37,7 @@ const LandingPage = () => {
 
     return (
         <div className="w-full my-auto">
+            {showSummaries && <SummaryList />}
             {/* Desktop View */}
             <div className="px-2 py-3 hidden md:block w-full">
                 <div className="flex flex-col">
