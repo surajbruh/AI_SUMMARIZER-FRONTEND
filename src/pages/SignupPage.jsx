@@ -36,7 +36,7 @@ const SignupPage = () => {
     return (
         <div
             className="my-auto flex items-center justify-center px-4">
-            <div className="w-full max-w-md rounded-xl shadow-md p-6">
+            <div className="w-full border border-gray-200 max-w-md rounded-xl shadow-md p-6">
                 {/* Header */}
                 <h1 className="uppercase font-semibold text-3xl text-center mb-6">
                     Signup

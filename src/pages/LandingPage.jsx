@@ -12,13 +12,17 @@ const LandingPage = () => {
 
     const [selected, setSelected] = useState("original");
     const [text, setText] = useState("");
+
+    const [length, setLength] = useState("short")
+    const [showOption, setShowOption] = useState(false)
+
     const [summary, setSummary] = useState(latestSummary);
 
     const handleSummary = async () => {
         if (!text.trim()) return errorToast("Please enter some text first");
 
         setSelected("summarize")
-        const payload = { text, length: "short" };
+        const payload = { text, length };
         const resultAction = await dispatch(createSummaryThunk(payload));
 
         if (createSummaryThunk.fulfilled.match(resultAction)) {
@@ -38,11 +42,11 @@ const LandingPage = () => {
     }, [latestSummary]);
 
     return (
-        <div className="w-full my-auto">
+        <div className="relative my-auto w-full">
             {showSummaries && <SummaryList />}
             {/* Desktop View */}
             <div className="px-2 py-3 hidden md:block w-full">
-                <div className="flex flex-col">
+                <div className="flex flex-col mx-auto w-max">
                     <div className="m-auto relative flex justify-center gap-2">
                         {/* Original Text Area */}
                         <textarea
@@ -71,15 +75,100 @@ const LandingPage = () => {
                             )}
                         </div>
                     </div>
+                    <div className="p-2 flex items-center gap-2">
+                        {/* Length option */}
+                        <button
+                            onClick={() => setShowOption(true)}
+                            className="border border-gray-400 relative uppercase font-medium transition-all duration-200 py-1 px-2 w-max shadow-md 
+                     hover:shadow-lg disabled:opacity-70 disabled:cursor-not-allowed">
+                            length:
+                            <span
+                                className="text-green-500 hover:text-green-600
+                             active:text-green-700 py-1 px-3">
+                                {length}
+                            </span>
+                            {
+                                showOption &&
+                                <div className="absolute top-0 right-0 w-full shadow-md">
+                                    <ul className="uppercase font-medium flex flex-col items-center bg-white">
+                                        {
+                                            ["short", "medium", "long"].map((length, index) => {
+                                                return (
+                                                    <span
+                                                        onClick={(e) => {
+                                                            e.stopPropagation()
+                                                            setLength(length)
+                                                            setShowOption(false)
+                                                        }}
+                                                        className="w-full bg-gray-100 hover:bg-gray-200 active:bg-gray-300 py-1 px-3"
+                                                        key={index}>{length}</span>
+                                                )
+                                            })
+                                        }
+                                    </ul>
+                                </div>
+                            }
+                        </button>
+                        {/* Summarize Button */}
+                        <button
+                            disabled={loading?.isSummarizing}
+                            onClick={handleSummary}
+                            className="uppercase font-medium bg-green-500 hover:bg-green-600 active:bg-green-700 text-white 
+                     transition-all duration-200 w-max px-4 py-2 shadow-md 
+                     hover:shadow-lg disabled:opacity-70 disabled:cursor-not-allowed"
+                        >
+                            {loading?.isSummarizing ? (
+                                <Loader2 className="mx-auto animate-spin font-medium" />
+                            ) : (
+                                <span>summarize</span>
+                            )}
+                        </button>
+                    </div>
+                </div>
+            </div>
 
-                    {/* Summarize Button */}
+            {/* Mobile View */}
+            <div className="md:hidden p-2">
+                {/* options */}
+                <div className="p-2 flex justify-between items-center">
+                    <button
+                        onClick={() => setShowOption(true)}
+                        className="border border-gray-400 relative uppercase font-medium transition-all duration-200 py-1 px-2 w-max shadow-md 
+                     hover:shadow-lg disabled:opacity-70 disabled:cursor-not-allowed">
+                        length:
+                        <span
+                            className="text-green-500 hover:text-green-600
+                             active:text-green-700 py-1 px-3">
+                            {length}
+                        </span>
+                        {
+                            showOption &&
+                            <div className="absolute top-0 right-0 w-full shadow-md">
+                                <ul className="uppercase font-medium flex flex-col items-center bg-white">
+                                    {
+                                        ["short", "medium", "long"].map((length, index) => {
+                                            return (
+                                                <span
+                                                    onClick={(e) => {
+                                                        e.stopPropagation()
+                                                        setLength(length)
+                                                        setShowOption(false)
+                                                    }}
+                                                    className="w-full bg-gray-100 hover:bg-gray-200 active:bg-gray-300 py-1 px-3"
+                                                    key={index}>{length}</span>
+                                            )
+                                        })
+                                    }
+                                </ul>
+                            </div>
+                        }
+                    </button>
                     <button
                         disabled={loading?.isSummarizing}
                         onClick={handleSummary}
                         className="uppercase font-medium bg-green-500 hover:bg-green-600 active:bg-green-700 text-white 
-                       transition-all duration-200 rounded-lg m-auto w-max px-8 py-2 my-2 shadow-md 
-                       hover:shadow-lg disabled:opacity-70 disabled:cursor-not-allowed"
-                    >
+                     transition-all duration-200 w-max px-4 py-2 shadow-md 
+                     hover:shadow-lg disabled:opacity-70 disabled:cursor-not-allowed">
                         {loading?.isSummarizing ? (
                             <Loader2 className="mx-auto animate-spin font-medium" />
                         ) : (
@@ -87,10 +176,6 @@ const LandingPage = () => {
                         )}
                     </button>
                 </div>
-            </div>
-
-            {/* Mobile View */}
-            <div className="md:hidden p-2">
                 <div className="flex mb-1">
                     {["original", "summarize"].map((tab) => (
                         <button
@@ -98,7 +183,7 @@ const LandingPage = () => {
                             onClick={() => setSelected(tab)}
                             className={`uppercase font-semibold w-full py-2 transition-colors 
                                 ${tab === selected
-                                    ? "border-b-2 border-b-green-500 text-green-500 bg-(--btn-active)"
+                                    ? "border-b-2 border-b-green-500 text-green-500"
                                     : "text-gray-500"
                                 }`}
                         >
@@ -106,7 +191,6 @@ const LandingPage = () => {
                         </button>
                     ))}
                 </div>
-
                 {selected === "original" ? (
                     <textarea
                         value={text}
@@ -132,19 +216,6 @@ const LandingPage = () => {
                         )}
                     </div>
                 )}
-
-                <button
-                    disabled={loading?.isSummarizing}
-                    onClick={handleSummary}
-                    className="uppercase font-medium bg-green-500 hover:bg-green-600 active:bg-green-700 text-white 
-                     transition-all duration-200 rounded-lg w-max px-4 py-2 my-2 shadow-md 
-                     hover:shadow-lg disabled:opacity-70 disabled:cursor-not-allowed">
-                    {loading?.isSummarizing ? (
-                        <Loader2 className="mx-auto animate-spin font-medium" />
-                    ) : (
-                        <span>summarize</span>
-                    )}
-                </button>
             </div>
         </div>
     );

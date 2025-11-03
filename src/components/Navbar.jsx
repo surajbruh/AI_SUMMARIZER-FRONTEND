@@ -7,7 +7,7 @@ import { logoutThunk } from '../app/features/auth/authSlice';
 import { successToast, errorToast } from '../utils/toastNotification';
 
 const Navbar = () => {
-    const [isOpen, setIsOpen] = useState(true)
+    const [isOpen, setIsOpen] = useState(false)
 
     const { authUser, loading } = useSelector(state => state.auth)
     const dispatch = useDispatch()
