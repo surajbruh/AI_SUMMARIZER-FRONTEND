@@ -18,11 +18,3 @@ export function formatDate(timestamp, options = {}) {
     // Format using Intl.DateTimeFormat
     return new Intl.DateTimeFormat("en-IN", finalOptions).format(date);
 }
-
-export const sortSummaries = (summaries) => {
-    const sortedSummaries = [...summaries].sort((a, b) => {
-        return new Date(b.updatedAt) - new Date(a.updatedAt);
-    });
-
-    return sortedSummaries
-}

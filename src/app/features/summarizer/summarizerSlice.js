@@ -1,6 +1,5 @@
 import { createSlice, createAsyncThunk, current } from "@reduxjs/toolkit"
 import { createSummary, deleteSummary, getSummaries } from "./summarizerAPI";
-import { sortSummaries } from "../../../utils/utils";
 
 export const createSummaryThunk = createAsyncThunk("/summarizer/create", async (payload, { rejectWithValue }) => {
     try {
@@ -73,7 +72,7 @@ const summarizerSlice = createSlice({
             .addCase(getSummariesThunk.fulfilled, (state, action) => {
                 state.loading.fetchingSummaries = false;
                 const { summaries } = action.payload
-                state.summaries = sortSummaries(summaries)
+                state.summaries = summaries
             })
             .addCase(deleteSummaryThunk.pending, (state) => {
                 state.loading.deleting = true;
@@ -85,7 +84,7 @@ const summarizerSlice = createSlice({
                 state.loading.deleting = false;
                 const { deletedSummary } = action.payload;
                 const filtered = state.summaries.filter(summary => summary._id !== deletedSummary._id);
-                state.summaries = sortSummaries(filtered)
+                state.summaries = filtered
             });
 
     }
