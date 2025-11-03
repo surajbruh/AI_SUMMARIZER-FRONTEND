@@ -47,6 +47,7 @@ const summarizerSlice = createSlice({
         }
     },
     reducers: {
+        setLatestSummary: (state, action) => { state.latestSummary = action.payload },
         setShowSummaries: (state, action) => { state.showSummaries = action.payload }
     },
     extraReducers: (builder) => {
@@ -84,12 +85,11 @@ const summarizerSlice = createSlice({
                 state.loading.deleting = false;
                 const { deletedSummary } = action.payload;
                 const filtered = state.summaries.filter(summary => summary._id !== deletedSummary._id);
-
                 state.summaries = sortSummaries(filtered)
             });
 
     }
 })
 
-export const { setShowSummaries } = summarizerSlice.actions
+export const { setLatestSummary, setShowSummaries } = summarizerSlice.actions
 export default summarizerSlice.reducer

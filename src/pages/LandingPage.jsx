@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Loader2 } from "lucide-react";
-import { createSummaryThunk } from "../app/features/summarizer/summarizerSlice";
+import { createSummaryThunk, setLatestSummary } from "../app/features/summarizer/summarizerSlice";
 import { successToast, errorToast } from "../utils/toastNotification";
 import TextSkeleton from "../components/skeletons/TextSkeleton";
 import SummaryList from "../components/SummaryList";
@@ -17,16 +17,18 @@ const LandingPage = () => {
     const handleSummary = async () => {
         if (!text.trim()) return errorToast("Please enter some text first");
 
+        setSelected("summarize")
         const payload = { text, length: "short" };
         const resultAction = await dispatch(createSummaryThunk(payload));
 
         if (createSummaryThunk.fulfilled.match(resultAction)) {
-            successToast("Summaries fetched successfully")
+            successToast("Created summary successfully")
             return
         }
 
         if (createSummaryThunk.rejected.match(resultAction)) {
-            const message = resultAction.payload?.message || resultAction.payload?.errors?.[0] || "Unable to delete summaries"
+            const message = resultAction.payload?.message || resultAction.payload?.errors?.[0] || "Unable to create summary"
+            dispatch(setLatestSummary(null))
             errorToast(message)
         }
     };
