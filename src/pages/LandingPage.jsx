@@ -25,7 +25,6 @@ const LandingPage = () => {
         }
 
         if (createSummaryThunk.rejected.match(resultAction)) {
-            Summaries
             const message = resultAction.payload?.message || resultAction.payload?.errors?.[0] || "Unable to delete summaries"
             errorToast(message)
         }

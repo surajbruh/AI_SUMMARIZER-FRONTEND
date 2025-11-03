@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice, isPlainObject } from "@reduxjs/toolkit"
-import { login, signup } from "./authAPI"
+import { login, logout, signup } from "./authAPI"
 
 export const loginThunk = createAsyncThunk("/auth/login", async (payload, { rejectWithValue }) => {
     try {
@@ -21,13 +21,24 @@ export const signupThunk = createAsyncThunk("/auth/signup", async (payload, { re
     }
 })
 
+export const logoutThunk = createAsyncThunk("/auth/logout", async (_, { rejectWithValue }) => {
+    try {
+        const response = await logout()
+        return response
+    } catch (error) {
+        console.error("LOGOUT THUNK ERROR:", error.message);
+        return rejectWithValue(error.response.data);
+    }
+})
+
 const authSlice = createSlice({
     name: "auth",
     initialState: {
-        auth: null,
+        authUser: null,
         loading: {
             isLogging: false,
             isSigning: false,
+            isLoggingOut: false,
         }
     },
     reducers: {
@@ -42,7 +53,7 @@ const authSlice = createSlice({
             })
             .addCase(loginThunk.fulfilled, (state, action) => {
                 state.loading.isLogging = false;
-                state.auth = action.payload
+                state.authUser = action.payload
             })
             .addCase(signupThunk.pending, (state) => {
                 state.loading.isSigning = true;
@@ -52,6 +63,16 @@ const authSlice = createSlice({
             })
             .addCase(signupThunk.fulfilled, (state) => {
                 state.loading.isSigning = false;
+            })
+            .addCase(logoutThunk.pending, (state) => {
+                state.loading.isLoggingOut = true;
+            })
+            .addCase(logoutThunk.rejected, (state) => {
+                state.loading.isLoggingOut = false;
+            })
+            .addCase(logoutThunk.fulfilled, (state) => {
+                state.loading.isLoggingOut = false;
+                state.authUser = null
             })
     }
 })

@@ -1,13 +1,30 @@
 import React, { useState } from 'react'
-import { Menu, X, List } from 'lucide-react'
+import { Menu, X, List, LogOut, Loader2 } from 'lucide-react'
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from 'react-router-dom'
 import { setShowSummaries } from '../app/features/summarizer/summarizerSlice';
+import { logoutThunk } from '../app/features/auth/authSlice';
+import { successToast, errorToast } from '../utils/toastNotification';
 
 const Navbar = () => {
     const [isOpen, setIsOpen] = useState(true)
 
+    const { loading } = useSelector(state => state.auth)
     const dispatch = useDispatch()
+
+    const handleLogout = async () => {
+        const resultAction = await dispatch(logoutThunk())
+
+        if (logoutThunk.fulfilled.match(resultAction)) {
+            successToast("Logout successfully")
+            return
+        }
+
+        if (logoutThunk.rejected.match(resultAction)) {
+            const message = resultAction.payload?.message || resultAction.payload?.errors?.[0] || "Unable to logout"
+            errorToast(message)
+        }
+    }
 
     return (
         <nav className='bg-white shadow-md md:fixed top-0 w-full h-max z-50'>
@@ -20,7 +37,24 @@ const Navbar = () => {
                     <button
                         onClick={() => dispatch(setShowSummaries(true))}
                         className='uppercase'>
-                        summaries
+                        <div className='flex gap-2 items-center justify-center'>
+                            <List />
+                            <span>summaries</span>
+                        </div>
+                    </button>
+                    <button
+                        disabled={loading.isLoggingOut}
+                        onClick={handleLogout}
+                        className='uppercase'>
+                        {
+                            loading.isLoggingOut
+                                ? <Loader2 className='mx-auto animate-spin' />
+                                :
+                                <div className='flex gap-2 items-center justify-center'>
+                                    <LogOut />
+                                    <span>logout</span>
+                                </div>
+                        }
                     </button>
                 </ul>
                 <button
@@ -58,7 +92,24 @@ const Navbar = () => {
                         <button
                             onClick={() => dispatch(setShowSummaries(true))}
                             className='uppercase'>
-                            summaries
+                            <div className='flex gap-2 items-center justify-center'>
+                                <List />
+                                <span>summaries</span>
+                            </div>
+                        </button>
+                        <button
+                            disabled={loading.isLoggingOut}
+                            onClick={handleLogout}
+                            className='uppercase'>
+                            {
+                                loading.isLoggingOut
+                                    ? <Loader2 className='mx-auto animate-spin' />
+                                    :
+                                    <div className='flex gap-2 items-center justify-center'>
+                                        <LogOut />
+                                        <span>logout</span>
+                                    </div>
+                            }
                         </button>
                     </ul>
                 </div>
