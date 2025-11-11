@@ -61,7 +61,7 @@ const summarizerSlice = createSlice({
                 state.loading.isSummarizing = false;
                 const { summary } = action.payload
                 state.latestSummary = summary
-                state.summaries = [...state.summaries, summary]
+                state.summaries = [summary, ...state.summaries]
             })
             .addCase(getSummariesThunk.pending, (state) => {
                 state.loading.fetchingSummaries = true;
